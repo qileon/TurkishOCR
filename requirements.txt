@@ -1,0 +1,6 @@
+numpy
+pillow
+scipy
+torch
+zeyrek
+pypdfium2

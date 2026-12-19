@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Read handwritten letters</title>
+  <style>
+    :root {
+      --background: #f5f5f7;
+      --surface: #fff;
+      --text: #1d1d1f;
+      --secondary: #6e6e73;
+      --border: #dedee2;
+      --hairline: #e8e8ed;
+      --accent: #0071e3;
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Helvetica Neue", Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, p, figure {
+      margin: 0;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      appearance: none;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    a:hover,
+    .text-link:hover {
+      text-decoration: underline;
+    }
+
+    button:focus-visible,
+    a:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 4px;
+    }
+
+    .container {
+      width: min(1080px, calc(100% - 96px));
+      margin-inline: auto;
+    }
+
+    /* Navigation */
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .navigation {
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .wordmark {
+      font-size: 21px;
+      font-weight: 600;
+      letter-spacing: -0.75px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+      font-size: 13px;
+      letter-spacing: -0.1px;
+    }
+
+    /* Introduction */
+
+    .hero {
+      padding: 88px 0 42px;
+    }
+
+    .hero h1 {
+      font-size: clamp(38px, 4.4vw, 56px);
+      font-weight: 600;
+      line-height: 1.08;
+      letter-spacing: -0.052em;
+    }
+
+    .hero p {
+      margin-top: 15px;
+      color: var(--secondary);
+      font-size: 19px;
+      line-height: 1.5;
+      letter-spacing: -0.35px;
+    }
+
+    /* Letter and transcription */
+
+    .workspace {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .panel {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.025);
+    }
+
+    .panel-header {
+      min-height: 70px;
+      padding: 0 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .panel-header h2 {
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: -0.45px;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-right: -9px;
+    }
+
+    .tool-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 9px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 1.2;
+      letter-spacing: -0.1px;
+      white-space: nowrap;
+    }
+
+    .tool-button:hover {
+      background: var(--background);
+    }
+
+    .tool-button svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      stroke-width: 1.55;
+    }
+
+    .preview {
+      display: grid;
+      place-items: center;
+      flex: 1;
+      min-height: 392px;
+      margin: 20px 20px 0;
+      padding: 26px;
+      overflow: hidden;
+      background: #f1f1f3;
+      border-radius: 12px;
+    }
+
+    .file-info {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 19px 26px 23px;
+      font-size: 13px;
+      letter-spacing: -0.1px;
+    }
+
+    .file-name {
+      font-weight: 500;
+    }
+
+    .file-size {
+      color: var(--secondary);
+    }
+
+    .separator {
+      margin-inline: 5px;
+      color: var(--secondary);
+    }
+
+    .text-link {
+      padding: 0;
+      color: var(--accent);
+      font-size: 13px;
+    }
+
+    .transcription {
+      flex: 1;
+      padding: 31px 32px;
+      font-size: 18px;
+      line-height: 1.65;
+      letter-spacing: -0.25px;
+      overflow-wrap: anywhere;
+    }
+
+    .transcription p + p {
+      margin-top: 22px;
+    }
+
+    .privacy-note {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0 28px;
+      padding: 19px 0 23px;
+      color: var(--secondary);
+      font-size: 12px;
+      line-height: 1.5;
+      letter-spacing: -0.05px;
+    }
+
+    .privacy-note svg {
+      width: 13px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    /* Additional application states */
+
+    .states {
+      margin-top: 72px;
+      padding-top: 45px;
+      border-top: 1px solid #dcdce0;
+    }
+
+    .state-label {
+      margin: 0 0 15px 2px;
+      color: var(--secondary);
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: -0.15px;
+    }
+
+    .drop-zone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 355px;
+      padding: 48px 24px;
+      text-align: center;
+      background: var(--surface);
+      border: 1px dashed #b6b6bd;
+      border-radius: var(--radius);
+    }
+
+    .document-icon {
+      width: 48px;
+      height: 54px;
+      margin-bottom: 20px;
+      color: #85858b;
+    }
+
+    .drop-zone h2 {
+      font-size: 25px;
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: -0.8px;
+    }
+
+    .primary-button {
+      min-height: 42px;
+      margin-top: 22px;
+      padding: 10px 23px;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 400;
+      line-height: 1.4;
+      letter-spacing: -0.15px;
+    }
+
+    .primary-button:hover {
+      background: #0077ed;
+    }
+
+    .formats {
+      margin-top: 12px;
+      color: var(--secondary);
+      font-size: 13px;
+      letter-spacing: -0.1px;
+    }
+
+    .reading-state {
+      width: calc((100% - 24px) / 2);
+      margin-top: 42px;
+    }
+
+    .reading-state .panel-header {
+      min-height: 62px;
+    }
+
+    .reading-body {
+      padding: 29px 26px 31px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      overflow: hidden;
+      background: #e8e8ed;
+      border-radius: 4px;
+    }
+
+    .progress-fill {
+      width: 33.333%;
+      height: 100%;
+      background: #85858b;
+      border-radius: inherit;
+    }
+
+    .reading-detail {
+      margin-top: 13px;
+      color: var(--secondary);
+      font-size: 14px;
+      letter-spacing: -0.15px;
+    }
+
+    /* Footer */
+
+    .footer {
+      margin-top: 72px;
+      padding: 24px 0 35px;
+      border-top: 1px solid #dcdce0;
+      color: var(--secondary);
+      font-size: 12px;
+    }
+
+    /* Smaller screens */
+
+    @media (max-width: 900px) {
+      .container {
+        width: calc(100% - 56px);
+      }
+
+      .workspace {
+        gap: 18px;
+      }
+
+      .panel-header {
+        padding-inline: 20px;
+      }
+
+      .transcription {
+        padding: 25px 22px;
+        font-size: 17px;
+      }
+
+      .preview {
+        min-height: 350px;
+        margin: 15px 15px 0;
+        padding: 22px;
+      }
+
+      .file-info {
+        padding-inline: 20px;
+      }
+
+      .privacy-note {
+        margin-inline: 22px;
+      }
+
+      .reading-state {
+        width: calc((100% - 18px) / 2);
+      }
+    }
+
+    @media (max-width: 740px) {
+      .container {
+        width: calc(100% - 40px);
+      }
+
+      .navigation {
+        height: 54px;
+      }
+
+      .nav-links {
+        gap: 20px;
+      }
+
+      .hero {
+        padding: 46px 0 30px;
+      }
+
+      .hero p {
+        margin-top: 13px;
+        font-size: 17px;
+      }
+
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .panel-header {
+        min-height: 62px;
+      }
+
+      .preview {
+        min-height: 330px;
+      }
+
+      .paper {
+        width: min(220px, 80%);
+      }
+
+      .transcription {
+        padding-bottom: 40px;
+      }
+
+      .states {
+        margin-top: 48px;
+        padding-top: 32px;
+      }
+
+      .drop-zone {
+        min-height: 310px;
+      }
+
+      .reading-state {
+        width: 100%;
+        margin-top: 32px;
+      }
+
+      .footer {
+        margin-top: 48px;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .container {
+        width: calc(100% - 28px);
+      }
+
+      .nav-links {
+        gap: 14px;
+        font-size: 12px;
+      }
+
+      .toolbar {
+        gap: 0;
+      }
+
+      .tool-button {
+        padding-inline: 6px;
+        font-size: 12px;
+      }
+
+      .file-info {
+        font-size: 12px;
+      }
+
+      .preview {
+        min-height: 290px;
+      }
+    }
+  
+    /* Real page additions */
+
+    [hidden] { display: none !important; }
+
+    .preview img {
+      max-width: 100%;
+      max-height: 560px;
+      border-radius: 4px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 7px 16px rgba(0, 0, 0, 0.055);
+    }
+
+    .pdf-note {
+      color: var(--secondary);
+      font-size: 15px;
+    }
+
+    .drop-zone {
+      transition: background 0.15s, border-color 0.15s;
+      cursor: pointer;
+    }
+
+    .drop-zone.over,
+    body.dragging .drop-zone {
+      background: #fafafc;
+      border-color: var(--accent);
+    }
+
+    .drop-zone p.hint {
+      margin-top: 8px;
+      color: var(--secondary);
+      font-size: 15px;
+    }
+
+    .progress-fill {
+      width: 0;
+      background: var(--accent);
+      transition: width 0.3s;
+    }
+
+    .reading-body {
+      flex: 1;
+    }
+
+    .error {
+      color: #b3261e;
+    }
+
+    .transcription:focus {
+      outline: none;
+    }
+
+    .copied {
+      color: var(--secondary);
+    }
+
+    .how {
+      margin-top: 72px;
+      padding-top: 45px;
+      border-top: 1px solid #dcdce0;
+    }
+
+    .how h2 {
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.8px;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 24px;
+      margin-top: 26px;
+    }
+
+    .step {
+      padding: 22px 22px 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+
+    .step .num {
+      color: var(--secondary);
+      font-size: 13px;
+    }
+
+    .step h3 {
+      margin: 6px 0 6px;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+    }
+
+    .step p {
+      color: var(--secondary);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 900px) {
+      .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 740px) {
+      .steps { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="container">
+    <section class="hero" aria-labelledby="headline">
+      <h1 id="headline">Read handwritten letters.</h1>
+      <p>Drop a photo or scan of a Turkish letter. It is turned into text you can copy and search.</p>
+    </section>
+
+    <section id="empty">
+      <div class="drop-zone" id="drop" tabindex="0" role="button" aria-label="Choose a letter">
+        <svg class="document-icon" viewBox="0 0 48 54" fill="none" stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3.5h15L40 16.5V45a5.5 5.5 0 0 1-5.5 5.5h-22A5.5 5.5 0 0 1 7 45V9a5.5 5.5 0 0 1 5-5.5Z"/>
+          <path d="M27 3.5V13a3.5 3.5 0 0 0 3.5 3.5H40"/>
+          <path d="M15.5 25h16M15.5 31h16M15.5 37h10"/>
+        </svg>
+        <h2>Drop a letter here</h2>
+        <button type="button" class="primary-button" id="choose">Choose a file</button>
+        <p class="formats">JPG, PNG, WEBP or PDF</p>
+      </div>
+    </section>
+
+    <section class="workspace" id="work" aria-label="Letter and text" hidden>
+      <article class="panel">
+        <header class="panel-header">
+          <h2>Letter</h2>
+        </header>
+        <figure class="preview" id="preview"></figure>
+        <div class="file-info">
+          <p>
+            <span class="file-name" id="fname"></span>
+            <span class="separator">·</span>
+            <span class="file-size" id="fsize"></span>
+          </p>
+          <button class="text-link" type="button" id="another">Choose another</button>
+        </div>
+      </article>
+
+      <article class="panel">
+        <header class="panel-header">
+          <h2>Text</h2>
+          <div class="toolbar" role="toolbar" aria-label="Text actions" id="tools" hidden>
+            <button type="button" class="tool-button" id="copy">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="6.5" y="6.5" width="10.5" height="11" rx="2.2"/>
+                <path d="M13.5 6.5V4.7A2.2 2.2 0 0 0 11.3 2.5H5.2A2.2 2.2 0 0 0 3 4.7v6.1A2.2 2.2 0 0 0 5.2 13h1.3"/>
+              </svg>
+              <span id="copy-label">Copy</span>
+            </button>
+            <button type="button" class="tool-button" id="download">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 2.5v10M6.3 9 10 12.7 13.7 9"/>
+                <path d="M3 12.5v2.8A1.7 1.7 0 0 0 4.7 17h10.6a1.7 1.7 0 0 0 1.7-1.7v-2.8"/>
+              </svg>
+              Download .txt
+            </button>
+          </div>
+        </header>
+
+        <div class="reading-body" id="reading">
+          <div class="progress-track" role="progressbar" aria-label="Reading the letter" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-fill" id="bar"></div>
+          </div>
+          <p class="reading-detail" id="detail">Looking at the page...</p>
+        </div>
+
+        <div class="transcription" lang="tr" id="text" hidden></div>
+
+        <p class="privacy-note">
+          <svg viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2.5" y="7.5" width="11" height="8" rx="2"/>
+            <path d="M4.5 7.5V5a3.5 3.5 0 0 1 7 0v2.5"/>
+          </svg>
+          Read on this computer. Nothing is uploaded elsewhere.
+        </p>
+      </article>
+    </section>
+
+  </main>
+
+
+  <input type="file" id="file" accept=".jpg,.jpeg,.png,.webp,.pdf,image/*,application/pdf" hidden>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let currentText = "";
+    let currentName = "letter";
+    let previewUrl = null;
+    let run = 0;
+
+    function sizeText(bytes) {
+      return bytes > 1048576 ? (bytes / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(bytes / 1024)) + " KB";
+    }
+
+    function showText(text) {
+      const box = $("text");
+      box.replaceChildren();
+      const parts = text.split(/\n\s*\n/).filter((p) => p.trim());
+      if (!parts.length) {
+        const p = document.createElement("p");
+        p.className = "reading-detail";
+        p.textContent = "No writing was found on this page.";
+        box.append(p);
+      }
+      for (const part of parts) {
+        const p = document.createElement("p");
+        p.textContent = part.trim();
+        box.append(p);
+      }
+      $("reading").hidden = true;
+      box.hidden = false;
+      $("tools").hidden = !parts.length;
+    }
+
+    function showError(message) {
+      $("detail").textContent = message;
+      $("detail").classList.add("error");
+      $("bar").style.width = "0";
+    }
+
+    async function readFile(file) {
+      const me = ++run;
+      currentName = file.name.replace(/\.[^.]+$/, "") || "letter";
+      $("empty").hidden = true;
+      $("work").hidden = false;
+      $("fname").textContent = file.name;
+      $("fsize").textContent = sizeText(file.size);
+      $("reading").hidden = false;
+      $("text").hidden = true;
+      $("tools").hidden = true;
+      $("detail").classList.remove("error");
+      $("detail").textContent = "Looking at the page...";
+      $("bar").style.width = "4%";
+
+      const preview = $("preview");
+      preview.replaceChildren();
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      if (/\.pdf$/i.test(file.name) || file.type === "application/pdf") {
+        const note = document.createElement("p");
+        note.className = "pdf-note";
+        note.textContent = "PDF document";
+        preview.append(note);
+      } else {
+        previewUrl = URL.createObjectURL(file);
+        const img = document.createElement("img");
+        img.src = previewUrl;
+        img.alt = "The letter you chose";
+        preview.append(img);
+      }
+
+      let job;
+      try {
+        const res = await fetch("/api/read", {
+          method: "POST",
+          headers: { "X-Filename": encodeURIComponent(file.name) },
+          body: file,
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Could not send the file.");
+        job = data.job;
+      } catch (e) {
+        return showError(e.message || "Could not reach the reader. Is the server running?");
+      }
+
+      while (me === run) {
+        await new Promise((r) => setTimeout(r, 500));
+        let state;
+        try {
+          state = await (await fetch("/api/job/" + job)).json();
+        } catch (e) {
+          return showError("Lost the connection to the reader.");
+        }
+        if (me !== run) return;
+        if (state.status === "done") {
+          currentText = state.text;
+          return showText(state.text);
+        }
+        if (state.status === "error") return showError(state.error);
+        if (state.total > 0) {
+          $("detail").textContent = `Reading line ${state.done} of ${state.total}`;
+          $("bar").style.width = Math.max(4, Math.round((100 * state.done) / state.total)) + "%";
+        } else if (state.status === "waiting") {
+          $("detail").textContent = "Getting ready...";
+        }
+      }
+    }
+
+    function pick() { $("file").value = ""; $("file").click(); }
+
+    $("choose").addEventListener("click", (e) => { e.stopPropagation(); pick(); });
+    $("drop").addEventListener("click", pick);
+    $("drop").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+    $("another").addEventListener("click", pick);
+    $("file").addEventListener("change", () => { if ($("file").files[0]) readFile($("file").files[0]); });
+
+    let depth = 0;
+    window.addEventListener("dragenter", (e) => { e.preventDefault(); depth++; document.body.classList.add("dragging"); });
+    window.addEventListener("dragleave", () => { if (--depth <= 0) { depth = 0; document.body.classList.remove("dragging"); } });
+    window.addEventListener("dragover", (e) => e.preventDefault());
+    window.addEventListener("drop", (e) => {
+      e.preventDefault();
+      depth = 0;
+      document.body.classList.remove("dragging");
+      const file = e.dataTransfer.files[0];
+      if (file) readFile(file);
+    });
+
+    $("copy").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(currentText);
+      $("copy-label").textContent = "Copied";
+      setTimeout(() => ($("copy-label").textContent = "Copy"), 1500);
+    });
+
+    $("download").addEventListener("click", () => {
+      const url = URL.createObjectURL(new Blob([currentText], { type: "text/plain;charset=utf-8" }));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = currentName + ".txt";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+  </script>
+</body>
+</html>
