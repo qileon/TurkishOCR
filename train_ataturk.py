@@ -59,7 +59,22 @@ def ataturk_lines():
         for number, text in lines.items():
             gray = np.asarray(Image.open(LINES / f"{name}-{number:02d}.png").convert("L"))
             items.append({"page": 0, "gray": gray, "text": "".join(c for c in text if c in INDEX)})
-    return items
+    return drop_test_lookalikes(items)
+
+
+def drop_test_lookalikes(items):
+    """Never train on a line that matches a test line (pictures found online can be the same page as a test page)."""
+    import difflib, json
+    tests = [e["text"].lower() for e in json.loads((HERE / "data/real_lines/checked.json").read_text(encoding="utf-8"))]
+    keep = []
+    for e in items:
+        t = e["text"].lower()
+        same = e["page"] == 0 and len(t) > 8 and any(
+            difflib.SequenceMatcher(None, t, x).quick_ratio() > 0.8 and difflib.SequenceMatcher(None, t, x).ratio() > 0.8
+            for x in tests)
+        if not same:
+            keep.append(e)
+    return keep
 
 
 def other_writers():
