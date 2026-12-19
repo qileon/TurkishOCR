@@ -85,6 +85,8 @@ def train(model, train_items, check_items, steps, lr, out=None, log_every=50, re
     dev = next(model.parameters()).device  # the graphics card if the model was moved there
     source = TextSource("train")
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
+    # The learning rate falls slowly to a tenth of its start (cosine), so the last steps make small, careful changes.
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=steps, eta_min=lr / 10)
     ctc = nn.CTCLoss(blank=0, zero_infinity=True)
     best, best_state = score(model, check_items) if check_items else 9.0, None
     for step in range(1, steps + 1):
@@ -109,6 +111,7 @@ def train(model, train_items, check_items, steps, lr, out=None, log_every=50, re
         loss.backward()
         nn.utils.clip_grad_norm_(model.parameters(), 5.0)
         opt.step()
+        sched.step()
         if check_items and step % log_every == 0:
             s = score(model, check_items)
             if s < best:
