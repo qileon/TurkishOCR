@@ -47,9 +47,9 @@ So I built my own reader for Turkish handwriting and trained it on real hand-wri
 2. **Find the lines**: the page is cut into its lines of writing.
 3. **Read**: a CRNN reads every line: convolution layers find the shapes of the letters, a bidirectional
    LSTM reads them from left to right, and CTC turns that into text.
-4. **Ensemble**: three differently trained versions of the network read the same line, and their guesses are
-   averaged. One is best on old cursive letters, the others on everyday notes; together they make fewer
-   mistakes than any one alone.
+4. **Ensemble (optional)**: several differently trained versions of the network can read the same line and
+   average their guesses. The current release reads with one network (v11), which on its own beats the earlier
+   three-network ensemble.
 5. **Dictionary-assisted decoding**: a beam search keeps several possible readings of each line and picks the
    one that looks most like real Turkish, using a Turkish character language model and a dictionary of about
    91,000 Turkish words (with a word analyser for word endings). This is what turns "lusiferaz enzimi" from a
