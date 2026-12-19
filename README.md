@@ -47,9 +47,9 @@ So I built my own reader for Turkish handwriting and trained it on real hand-wri
 2. **Find the lines**: the page is cut into its lines of writing.
 3. **Read**: a CRNN reads every line: convolution layers find the shapes of the letters, a bidirectional
    LSTM reads them from left to right, and CTC turns that into text.
-4. **Ensemble**: two differently trained versions of the network read the same line, and their guesses are
-   averaged. One is best on old cursive letters, the other on everyday notes; together they make fewer
-   mistakes than either one alone.
+4. **Ensemble**: three differently trained versions of the network read the same line, and their guesses are
+   averaged. One is best on old cursive letters, the others on everyday notes; together they make fewer
+   mistakes than any one alone.
 5. **Dictionary-assisted decoding**: a beam search keeps several possible readings of each line and picks the
    one that looks most like real Turkish, using a Turkish character language model and a dictionary of about
    91,000 Turkish words (with a word analyser for word endings). This is what turns "lusiferaz enzimi" from a
@@ -68,7 +68,7 @@ of whole words, read exactly right (one wrong letter makes the whole word wrong)
 | Tesseract (Turkish) | | 16% | 0% | 66% | 3% |
 | EasyOCR (Turkish) | | 22% | 0% | 64% | 7% |
 | Qwen2.5-VL 3B | 3 billion parameters | 45% | 0% | 71% | 35% |
-| **TurkishOCR** | **1.2 million parameters** | **86%** | **58%** | **73%** | **36%** |
+| **TurkishOCR** | **1.2 million parameters per network** | **87%** | **56%** | **74%** | **37%** |
 
 TurkishOCR is about 2,500 times smaller than Qwen2.5-VL and runs on an ordinary laptop.
 
@@ -90,7 +90,7 @@ TurkishOCR is about 2,500 times smaller than Qwen2.5-VL and runs on an ordinary 
 - **Hardware.** One laptop graphics card (RTX 3060, 6 GB).
 
 What did not help: 64-pixel lines instead of 32, reading each line several times with a thinner and thicker
-pen, more than two networks in the ensemble, and a shortest-path line cutter.
+pen, and a shortest-path line cutter.
 
 ---
 
