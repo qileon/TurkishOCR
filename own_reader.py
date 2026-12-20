@@ -267,6 +267,10 @@ def split_lines_valleys(gray):
     centered = rows - rows.mean()
     auto = np.correlate(centered, centered, mode="full")[len(rows) - 1:]
     lo, hi = max(len(rows) // 40, 15), max(len(rows) // 6, len(rows) // 40 + 2)  # a page has about 6 to 40 lines
+    if len(rows) < 600:  # a short picture (a note or a cut-out) may hold only 2 or 3 lines
+        hi = max(len(rows) // 2, lo + 2)
+    below = np.where(auto[lo:hi] <= 0)[0]  # skip the bump around zero shift: it is one line, not the spacing
+    lo = lo + int(below[0]) if len(below) else lo
     spacing = lo + int(np.argmax(auto[lo:hi]))
     smooth = np.convolve(rows, np.ones(max(spacing // 4, 3)) / max(spacing // 4, 3), mode="same")
     # cut points: the lowest row in every window of one line spacing
