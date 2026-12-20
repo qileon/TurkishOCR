@@ -1,11 +1,11 @@
 <p align="center">
-  <a href="https://github.com/qileon/TurkishOCR/releases/latest/download/TurkishOCR-Windows.zip">
+  <a href="https://github.com/qileon/TurkishOCR/releases/latest/download/TurkishOCR-Setup.exe">
     <img src="assets/icon.png" alt="Download TurkishOCR" width="140"/>
   </a>
 </p>
 
 <p align="center">
-  <b>Click the icon to download (Windows)</b><br><sub>Unzip it and open TurkishOCR.exe. The reader opens in your browser and works offline.</sub>
+  <b>Click the icon to download (Windows)</b><br><sub>Run TurkishOCR-Setup.exe to install the app. It works offline.</sub>
 </p>
 
 ---

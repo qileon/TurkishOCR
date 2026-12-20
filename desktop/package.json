@@ -1,0 +1,31 @@
+{
+  "name": "turkishocr",
+  "version": "1.0.0",
+  "description": "Reads handwritten Turkish letters and notes and turns them into text. Works offline.",
+  "main": "electron-main.js",
+  "author": "Siraç Süzer",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder"
+  },
+  "build": {
+    "appId": "com.sirac.turkishocr",
+    "productName": "TurkishOCR",
+    "files": ["electron-main.js", "loading.html", "assets/**/*"],
+    "extraResources": [{ "from": "engine", "to": "engine" }],
+    "directories": { "buildResources": "assets", "output": "release" },
+    "win": { "target": "nsis", "icon": "assets/icon.ico" },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "installerHeaderIcon": "assets/icon.ico",
+      "artifactName": "TurkishOCR-Setup.exe"
+    }
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3"
+  }
+}

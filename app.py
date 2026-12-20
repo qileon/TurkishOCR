@@ -22,8 +22,11 @@ def free_port():
 
 
 if __name__ == "__main__":
-    port = free_port()
-    print("TurkishOCR is starting. Keep this window open while you use it.")
-    threading.Timer(2.0, lambda: webbrowser.open(f"http://localhost:{port}")).start()
+    # The desktop app passes --port N --no-browser and shows the page in its own window.
+    args = sys.argv[1:]
+    port = int(args[args.index("--port") + 1]) if "--port" in args else free_port()
+    if "--no-browser" not in args:
+        print("TurkishOCR is starting. Keep this window open while you use it.")
+        threading.Timer(2.0, lambda: webbrowser.open(f"http://localhost:{port}")).start()
     sys.argv = ["server.py", str(port)]
     runpy.run_path(str(HERE / "web" / "server.py"), run_name="__main__")
