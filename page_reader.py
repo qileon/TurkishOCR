@@ -23,7 +23,7 @@ from lm_decode import CharLM, read_lines_ensemble_lm, turkish_texts  # noqa: E40
 from own_reader import load_model, split_lines_valleys  # noqa: E402
 
 # The networks that read together. Every one was trained by us (train_ataturk.py).
-MODELS = ["models/ataturk_v18b.pt"]  # best single network so far (5,939 real lines)
+MODELS = ["models/ataturk_v20.pt"]  # best single network (8,772 real lines)
 LM_FILE = HERE / "models" / "turkish_lm_wiki.pkl"  # with 8,000 Turkish Wikipedia articles: more words right on everyday notes
 MAX_SIDE = 1800  # bigger pictures are made smaller first; this is enough for handwriting
 
