@@ -68,7 +68,7 @@ of whole words, read exactly right (one wrong letter makes the whole word wrong)
 | Tesseract (Turkish) | | 16% | 0% | 66% | 3% |
 | EasyOCR (Turkish) | | 22% | 0% | 64% | 7% |
 | Qwen2.5-VL 3B | 3 billion parameters | 45% | 0% | 71% | 35% |
-| **TurkishOCR** | **1.2 million parameters** | **87%** | **57%** | **83%** | **48%** |
+| **TurkishOCR** | **1.2 million parameters** | **86%** | **60%** | **84%** | **50%** |
 
 TurkishOCR is about 2,500 times smaller than Qwen2.5-VL and runs on an ordinary laptop.
 
