@@ -48,7 +48,7 @@ So I built my own reader for Turkish handwriting and trained it on real hand-wri
 3. **Read**: a CRNN reads every line: convolution layers find the shapes of the letters, a bidirectional
    LSTM reads them from left to right, and CTC turns that into text.
 4. **Ensemble (optional)**: several differently trained versions of the network can read the same line and
-   average their guesses. The current release reads with one network (v11), which on its own beats the earlier
+   average their guesses. The current release reads with one network (v12), which on its own beats the earlier
    three-network ensemble.
 5. **Dictionary-assisted decoding**: a beam search keeps several possible readings of each line and picks the
    one that looks most like real Turkish, using a Turkish character language model and a dictionary of about
@@ -68,7 +68,7 @@ of whole words, read exactly right (one wrong letter makes the whole word wrong)
 | Tesseract (Turkish) | | 16% | 0% | 66% | 3% |
 | EasyOCR (Turkish) | | 22% | 0% | 64% | 7% |
 | Qwen2.5-VL 3B | 3 billion parameters | 45% | 0% | 71% | 35% |
-| **TurkishOCR** | **1.2 million parameters** | **87%** | **56%** | **76%** | **39%** |
+| **TurkishOCR** | **1.2 million parameters** | **85%** | **57%** | **82%** | **47%** |
 
 TurkishOCR is about 2,500 times smaller than Qwen2.5-VL and runs on an ordinary laptop.
 
