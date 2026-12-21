@@ -83,6 +83,22 @@ TurkishOCR is about 2,500 times smaller than Qwen2.5-VL and runs on an ordinary 
 
 ---
 
+## Progress
+
+The same test on other people's notes, for different versions of the network:
+
+| Version | Real lines in training | Characters right | Words right |
+|---|---|---|---|
+| First network (drawn lines only) | 0 | 57% | 12% |
+| v4 | 378 | 71% | 32% |
+| v13 | 2,851 | 83% | 48% |
+| v18b | 5,939 | 84% | 50% |
+| **v20 (in the app)** | **8,772** | **86%** | **53%** |
+
+More real handwriting from more people helped the most.
+
+---
+
 ## How It Was Trained
 
 - **Real handwriting from many people.** 8,772 hand-written Turkish lines: Atatürk's 1931 letter and other
