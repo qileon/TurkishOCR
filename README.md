@@ -76,17 +76,17 @@ TurkishOCR is about 2,500 times smaller than Qwen2.5-VL and runs on an ordinary 
 
 ## How It Was Trained
 
-- **Real handwriting from many people.** About 880 hand-written Turkish lines from more than 40 writers:
-  Atatürk's 1931 letter and other Atatürk documents, letters, and school notes.
-  Going from 155 to 880 real lines raised the characters read right on new writers from 49% to 71%.
+- **Real handwriting from many people.** 8,772 hand-written Turkish lines: Atatürk's 1931 letter and other
+  Atatürk documents, letters, poems and school notes. The text of 2,836 of these lines was written by an AI
+  helper and kept only when it was close to what my own network read.
 - **Data augmentation.** Each time the network sees a line it is changed a little: slant, tilt, stretch,
-  wavy lines, thicker or thinner pen, blur, light. So it learns the letters, not the pictures.
-- **Step by step.** Each version learns on top of the previous one: first computer-drawn lines in handwriting
+  wavy lines, pen thickness, blur, light. So it learns the letters, not the pictures.
+- **Step by step.** Each version learns on top of an earlier one: first computer-drawn lines in handwriting
   fonts, then real handwriting.
-- **A fair check set.** Pages by writers the network never trained on decide which version is kept.
-- **Language model and dictionary.** About 2.3 million words of Turkish: Nutuk, Atatürk's speeches,
-  the 1931 history books and 8,000 Turkish Wikipedia articles. A bigger language model raised whole words
-  right on new writers from 29% to 36%. Sentences from the test pages are kept out, so the tests stay fair.
+- **Separate check and test lines.** Pages kept out of training decide which version is kept. The results
+  above come from other lines, used only for testing.
+- **Language model and dictionary.** Nutuk, Atatürk's speeches, the 1931 history books and 8,000 Turkish
+  Wikipedia articles. Sentences from the test pages are kept out.
 - **Hardware.** One laptop graphics card (RTX 3060, 6 GB).
 
 What did not help: 64-pixel lines instead of 32, reading each line several times with a thinner and thicker
