@@ -119,6 +119,16 @@ pen, and a shortest-path line cutter.
 
 ---
 
+## Limits
+
+- About half of the words on new handwriting still have at least one wrong letter, so check the text before
+  you use it.
+- Lines that touch each other or are very slanted can be cut in the wrong place.
+- Page numbers and notes in the corners can end up in the text.
+- It reads Turkish in the Latin alphabet, not Ottoman Turkish.
+
+---
+
 ## Sources
 
 - Atatürk's 1931 letter and other Atatürk documents: public domain, Wikimedia Commons. Transcriptions:
