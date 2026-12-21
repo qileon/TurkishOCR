@@ -65,7 +65,12 @@ and faster, so the app uses one.
 ## Results
 
 Measured on hand-written lines the network never saw while training. "Right" is the share of characters, or
-of whole words, read exactly right (one wrong letter makes the whole word wrong).
+of whole words, read exactly right (one wrong letter makes the whole word wrong). The test has 39 lines of
+Atatürk's letter and 180 lines of other people's notes.
+
+<p align="center">
+  <img src="assets/results.png" alt="Words read right on other people's notes: Tesseract 3%, EasyOCR 7%, Qwen2.5-VL 35%, TurkishOCR 53%" width="700"/>
+</p>
 
 | Reader | Size | Atatürk's letter: characters | Atatürk's letter: words | Other people's notes: characters | Other people's notes: words |
 |---|---|---|---|---|---|
