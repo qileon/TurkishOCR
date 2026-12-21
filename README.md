@@ -16,6 +16,12 @@ A Windows app that reads Turkish handwriting. Drop a photo or scan of a hand-wri
 and the text appears next to it, ready to copy or save. Everything runs on your own computer: nothing is
 uploaded anywhere.
 
+**On handwriting it never saw, it reads 53% of the words exactly right. Tesseract reads 3%.**
+
+<p align="center">
+  <img src="assets/demo.gif" alt="TurkishOCR reading a page of Atatürk's 1931 letter" width="800"/>
+</p>
+
 The reader is a small neural network I designed and trained myself. No ready-made OCR is used inside it.
 
 ---
