@@ -43,18 +43,16 @@ So I built my own reader for Turkish handwriting and trained it on real hand-wri
 
 ## How It Reads a Page
 
-1. **Clean**: the paper becomes white and the ink dark, shadows go away, a tilted page is turned straight.
-2. **Find the lines**: the page is cut into its lines of writing.
-3. **Read**: a CRNN reads every line: convolution layers find the shapes of the letters, a bidirectional
-   LSTM reads them from left to right, and CTC turns that into text.
-4. **Ensemble (optional)**: several differently trained versions of the network can read the same line and
-   average their guesses. The current release reads with one network (v13), which on its own beats the earlier
-   three-network ensemble.
-5. **Dictionary-assisted decoding**: a beam search keeps several possible readings of each line and picks the
-   one that looks most like real Turkish, using a Turkish character language model and a dictionary of about
-   91,000 Turkish words (with a word analyser for word endings). This is what turns "lusiferaz enzimi" from a
-   guess into the right words.
-6. **Join**: the lines are joined back into paragraphs, and words broken with a hyphen are joined.
+1. **Clean**: the paper becomes white, the ink dark, and a tilted page is turned straight.
+2. **Find the lines**: the page is cut where there is almost no ink between two lines.
+3. **Read**: a CRNN reads every line. Convolution layers find the shapes of the letters, a bidirectional
+   LSTM reads them in order, and CTC turns that into text.
+4. **Correct**: a beam search keeps several possible readings and picks the one that looks most like real
+   Turkish, using a language model and a dictionary of about 91,000 words.
+5. **Join**: the lines become paragraphs again, and words broken with a hyphen are joined.
+
+Reading with several networks together (an ensemble) was also tested. The newest network alone was as good
+and faster, so the app uses one.
 
 ---
 
