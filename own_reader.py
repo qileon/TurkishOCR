@@ -1,4 +1,4 @@
-"""Sprint 2: our own text reader (a small neural network).
+"""Our own text reader (a small neural network).
 
 How it reads a page:
 1. Cut the page into text lines (split_lines).
@@ -6,9 +6,10 @@ How it reads a page:
 3. The network looks at the line from left to right and guesses a character at each step.
 4. Repeated guesses and "nothing here" guesses are removed, and the rest is the text.
 
-The trained network is in models/crnn.pt. It was trained with train_reader.py.
+The trained network is in models/ataturk_v20.pt. It was trained with train_ataturk.py.
 """
 
+# tools this file needs: file paths, numbers, the neural network library and picture handling
 from pathlib import Path
 
 import os
@@ -18,25 +19,29 @@ import torch
 from PIL import Image, ImageFilter
 from torch import nn
 
+# the folder where this file lives
 HERE = Path(__file__).resolve().parent
-# Sprint 3: our network after training on real Turkish handwriting, Atatürk's letters (train_ataturk.py).
-# models/crnn.pt is the Sprint 2 network, trained only on drawn lines.
-MODEL_PATH = HERE / "models" / "ataturk_training.pt"
+# our newest network, trained on real Turkish handwriting (train_ataturk.py)
+MODEL_PATH = HERE / "models" / "ataturk_v20.pt"
 LINE_H = int(os.environ.get("TURKISHOCR_LINE_H", "32"))  # every line is scaled to this height (32 or 64)
 
 # The characters the network can write. Number 0 means "nothing here".
 CHARS = " " + "abcçdefgğhıijklmnoöprsştuüvyzqwxâîû" + "ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZQWXÂÎÛ" + "0123456789.,;:!?'-()/\""
+# gives every character a number, because the network works with numbers
 INDEX = {c: i + 1 for i, c in enumerate(CHARS)}
 
 
 # ---------- text <-> numbers ----------
 
+# turns text into a list of numbers for the network
 def encode(text):
     return [INDEX[c] for c in text if c in INDEX]
 
 
+# turns the network's numbers back into text
 def decode(ids):
     """Remove repeated guesses and "nothing here" guesses."""
+    # walks through the guesses and keeps a character only when it is new and not 'nothing here'
     out, prev = [], 0
     for i in ids:
         if i != prev and i != 0:
@@ -47,22 +52,28 @@ def decode(ids):
 
 # ---------- line images -> numbers ----------
 
+# makes a line picture the standard height so every line looks alike to the network
 def prepare(gray):
     """Scale a line picture to LINE_H pixels high, keeping its shape."""
+    # works out the new width so the letters keep their shape, then resizes
     h, w = gray.shape[:2]
     new_w = max(int(round(w * LINE_H / h)), 8)
     return np.asarray(Image.fromarray(gray).resize((new_w, LINE_H), Image.LANCZOS), np.uint8)
 
 
+# turns a gray picture into numbers where ink is high and paper is low
 def to_tensor(gray):
     """Ink becomes close to 1, paper close to 0."""
+    # stretches the gray levels so dark and light parts are clear, then flips them so ink is bright
     g = gray.astype(np.float32)
     lo, hi = np.percentile(g, 2), np.percentile(g, 98)
     x = np.clip((hi - g) / max(hi - lo, 1.0), 0, 1)
     return torch.from_numpy(x)[None]
 
 
+# packs several line pictures into one block so the network can read them together
 def batch_tensors(images):
+    # makes an empty block and copies each line into it, leaving blank space after short lines
     widths = torch.tensor([im.shape[-1] for im in images])
     batch = torch.zeros(len(images), 1, images[0].shape[-2], int(widths.max()))
     for i, im in enumerate(images):
@@ -72,18 +83,22 @@ def batch_tensors(images):
 
 # ---------- the network ----------
 
+# the network itself: it looks at the shapes of letters and then reads them in order, left to right
 class CRNN(nn.Module):
     """Convolution layers find the shapes of letters, an LSTM reads them in order."""
 
+    # builds the layers of the network
     def __init__(self, n_classes=len(CHARS) + 1):
         super().__init__()
 
+        # a small helper that makes one group of picture-looking layers
         def block(cin, cout, pool):
             layers = [nn.Conv2d(cin, cout, 3, padding=1), nn.BatchNorm2d(cout), nn.ReLU(inplace=True)]
             if pool:
                 layers.append(nn.MaxPool2d(pool))
             return layers
 
+        # the picture-looking part: finds strokes and letter shapes
         self.cnn = nn.Sequential(
             *block(1, 32, (2, 2)),
             *block(32, 64, (2, 2)),
@@ -91,14 +106,17 @@ class CRNN(nn.Module):
             *block(128, 128, (2, 1)),
             *block(128, 192, (2, 1)),
         )
+        # the reading part: remembers what came before and after to guess each character
         self.proj = nn.Linear(192 * 2, 128)
         self.rnn = nn.LSTM(128, 128, num_layers=2, bidirectional=True, batch_first=True, dropout=0.2)
         self.out = nn.Linear(256, n_classes)
 
+    # tells how many guesses the network makes for a line of a given width
     @staticmethod
     def out_lengths(widths):
         return widths // (8 if LINE_H == 64 else 4)
 
+    # sends a line picture through the network and returns its guesses
     def forward(self, x):
         # Sprint 3: with 64 px lines the first block sees the dots and tails of i/ı, ş/s, ğ/g sharply;
         # then one extra halving (no weights) gives the rest of the network the same size as before,
@@ -106,6 +124,7 @@ class CRNN(nn.Module):
         f = self.cnn[:4](x)
         if LINE_H == 64:
             f = nn.functional.max_pool2d(f, 2)
+        # the rest of the picture layers, then the reading part gives a guess for each step
         f = self.cnn[4:](f)
         b, c, h, w = f.shape
         f = f.permute(0, 3, 1, 2).reshape(b, w, c * h)
@@ -113,13 +132,18 @@ class CRNN(nn.Module):
         return self.out(f)
 
 
+# reads a list of line pictures and returns the text of each line
 @torch.no_grad()
 def read_lines(model, grays, batch_size=16):
+    # reads the lines in small groups, so the computer does not run out of memory
     texts = []
     for start in range(0, len(grays), batch_size):
+        # prepares each line picture for the network
         chunk = [to_tensor(prepare(g) if g.shape[0] != LINE_H else g) for g in grays[start : start + batch_size]]
+        # the network guesses the most likely character at each step
         batch, widths = batch_tensors(chunk)
         best = model(batch.to(next(model.parameters()).device)).argmax(-1).cpu()  # works on the graphics card too
+        # turns the guesses into text for each line
         for ids, n in zip(best, model.out_lengths(widths)):
             texts.append(decode(ids[: int(n)].tolist()))
     return texts
@@ -127,9 +151,11 @@ def read_lines(model, grays, batch_size=16):
 
 # ---------- cutting a page into lines ----------
 
+# finds the gray level that splits dark ink from light paper
 def _dark_limit(gray):
     """Otsu's method: the gray level that best separates ink from paper."""
     hist, _ = np.histogram(gray, bins=256, range=(0, 256))
+    # tries every gray level and keeps the one that separates ink and paper best
     total, sum_all = gray.size, np.dot(np.arange(256), hist)
     w0 = sum0 = 0.0
     best, limit = -1.0, 128.0
@@ -145,8 +171,10 @@ def _dark_limit(gray):
     return limit
 
 
+# cuts a page picture into pictures of single text lines
 def split_lines(gray):
     """Count dark pixels in every row. Rows with ink belong to a text line."""
+    # shrinks the page to a standard width, blurs it a little, and marks dark pixels as ink
     h, w = gray.shape
     scale = 1200 / w
     small = np.asarray(Image.fromarray(gray).resize((1200, max(int(h * scale), 1)), Image.LANCZOS).filter(ImageFilter.GaussianBlur(0.8)))
@@ -157,6 +185,7 @@ def split_lines(gray):
     dark[:, : int(bw * 0.03)] = False
     dark[:, -int(bw * 0.03) :] = False
 
+    # counts the ink in each row, so rows with writing stand out from empty rows
     ink_per_row = np.convolve(dark.sum(axis=1).astype(float), np.ones(3) / 3, mode="same")
     ref = np.percentile(ink_per_row[ink_per_row > 0], 90) if (ink_per_row > 0).any() else 1.0
     has_ink = ink_per_row > 0.08 * ref
@@ -177,9 +206,11 @@ def split_lines(gray):
             lines[-1][1] = b
         else:
             lines.append([a, b])
+    # finds the usual height of a text line on this page
     heights = [b - a for a, b in lines if b - a >= 14 * scale + 6]
     typical = float(np.median(heights)) if heights else 0.0
 
+    # cuts out each line, skips specks and things too tall, and adds a little space around it
     crops = []
     for a, b in lines:
         if b - a < max(10, typical * 0.35) or b - a > typical * 2.4:
@@ -196,18 +227,22 @@ def split_lines(gray):
 
 # ---------- reading a page ----------
 
+# keeps the loaded model here so we load it only once
 _MODEL = None
 
 
+# loads the trained network from a file and puts it in reading mode
 def load_model(path=MODEL_PATH):
     model = CRNN()
     model.load_state_dict(torch.load(path, map_location="cpu"))
     return model.eval()
 
 
+# works out how sure the network is about what it read, from 0 to 1
 @torch.no_grad()
 def how_sure(model, grays, batch_size=16):
     """How sure the network is, from 0 to 1: the average chance it gave to the characters it wrote."""
+    # goes through the lines in groups and collects how sure the network was for each character
     chances = []
     for start in range(0, len(grays), batch_size):
         chunk = [to_tensor(prepare(g) if g.shape[0] != LINE_H else g) for g in grays[start : start + batch_size]]
@@ -219,34 +254,42 @@ def how_sure(model, grays, batch_size=16):
     return float(np.mean(chances)) if chances else 0.0
 
 
+# gets the line pictures of a page, cleaning phone photos first if needed
 def page_lines(image_path, photo=False, joined=False):
     """The line pictures of a page. photo=True: a phone photo, so we clean it first (see clean_photo.py).
     joined=True: joined-up handwriting, so we cut at the rows with the least ink (split_lines_valleys)."""
+    # a phone photo is cleaned first; a normal scan is just made gray
     if photo:
         from clean_photo import clean_photo
         columns = clean_photo(image_path)
     else:
         columns = [np.asarray(Image.open(image_path).convert("L"))]
+    # picks the method that cuts the page into lines, then cuts every column of the page
     cut = split_lines_valleys if joined else split_lines
     return [line for column in columns for line in cut(column)]
 
 
+# reads a whole page and returns the text and how sure the model is
 def read_page_sure(image_path, photo=False, model=None):
     """Image in, (text, how sure) out, with our own network (or the given one)."""
+    # loads the model the first time it is needed and reuses it later
     global _MODEL
     if model is None:
         if _MODEL is None:
             _MODEL = load_model()
         model = _MODEL
+    # cuts the page into lines, reads each line, and joins them with line breaks
     lines = page_lines(image_path, photo)
     return "\n".join(read_lines(model, lines)), how_sure(model, lines)
 
 
+# reads a whole page and returns only the text
 def read_page(image_path, photo=False, model=None):
     """Image in, text out, with our own network."""
     return read_page_sure(image_path, photo, model)[0]
 
 
+# cuts joined-up handwriting into lines by finding where there is the least ink between lines
 def split_lines_valleys(gray):
     """Sprint 3: cut joined-up handwriting into lines.
 
@@ -254,6 +297,7 @@ def split_lines_valleys(gray):
     between lines. Instead we count ink in every row, smooth it, estimate the usual distance between
     lines, and cut at the row with the least ink between two lines.
     """
+    # shrinks the page to a standard width and marks dark pixels as ink
     h, w = gray.shape
     scale = 1200 / w
     small = np.asarray(Image.fromarray(gray).resize((1200, max(int(h * scale), 1)), Image.LANCZOS))
@@ -262,6 +306,7 @@ def split_lines_valleys(gray):
     bh, bw = dark.shape
     dark[: int(bh * 0.02)] = False
     dark[-int(bh * 0.02):] = False
+    # counts the ink in each row
     rows = dark.sum(axis=1).astype(float)
     # usual distance between lines: the strongest repeat in the row counts
     centered = rows - rows.mean()
@@ -272,6 +317,7 @@ def split_lines_valleys(gray):
     below = np.where(auto[lo:hi] <= 0)[0]  # skip the bump around zero shift: it is one line, not the spacing
     lo = lo + int(below[0]) if len(below) else lo
     spacing = lo + int(np.argmax(auto[lo:hi]))
+    # smooths the ink counts so small bumps do not confuse the cutting
     smooth = np.convolve(rows, np.ones(max(spacing // 4, 3)) / max(spacing // 4, 3), mode="same")
     # cut points: the lowest row in every window of one line spacing
     cuts, y = [], 0
@@ -282,6 +328,7 @@ def split_lines_valleys(gray):
         cuts.append(y + int(np.argmin(window)))
         y = cuts[-1] + max(int(spacing * 0.6), 1)
     cuts = sorted(set([0] + cuts + [len(smooth)]))
+    # cuts out each line picture, skipping empty or very thin pieces
     crops = []
     for a, b in zip(cuts, cuts[1:]):
         band = dark[a:b]
