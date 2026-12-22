@@ -102,8 +102,9 @@ More real handwriting from more people helped the most.
 ## How It Was Trained
 
 - **Real handwriting from many people.** 8,772 hand-written Turkish lines: Atatürk's 1931 letter and other
-  Atatürk documents, letters, poems and school notes. The text of 2,836 of these lines was written by an AI
-  helper and kept only when it was close to what my own network read.
+  Atatürk documents, letters, poems and school notes. The text of Atatürk's letter comes from Turkish
+  Wikisource. Most other lines were written out from the pictures by AI helpers. The last 2,836 were kept only
+  when they were close to what my own network read.
 - **Data augmentation.** Each time the network sees a line it is changed a little: slant, tilt, stretch,
   wavy lines, pen thickness, blur, light. So it learns the letters, not the pictures.
 - **Step by step.** Each version learns on top of an earlier one: first computer-drawn lines in handwriting
