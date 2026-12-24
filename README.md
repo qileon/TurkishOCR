@@ -66,7 +66,7 @@ and faster, so the app uses one.
 
 Measured on hand-written lines the network never saw while training. "Right" is the share of characters, or
 of whole words, read exactly right (one wrong letter makes the whole word wrong). The test has 39 lines of
-Atatürk's letter and 180 lines of other people's notes.
+Atatürk's letter and 180 lines of other people's notes from TurkishOCR-Bench.
 
 <p align="center">
   <img src="assets/results.png" alt="Words read right on other people's notes: Tesseract 3%, EasyOCR 7%, Qwen2.5-VL 35%, TurkishOCR 53%" width="700"/>
@@ -111,8 +111,8 @@ More real handwriting from more people helped the most.
   when they were close to what my own network read.
 - **Data augmentation.** Each time the network sees a line it is changed a little: slant, tilt, stretch,
   wavy lines, pen thickness, blur, light. So it learns the letters, not the pictures.
-- **Step by step.** Each version learns on top of an earlier one: first computer-drawn lines in handwriting
-  fonts, then real handwriting.
+- **Step by step.** Each version learns on top of an earlier one: first computer-drawn lines, made with
+  handwriting fonts and with single letters written by 200 people, then real handwriting.
 - **Separate check and test lines.** Pages kept out of training decide which version is kept. The results
   above come from other lines, used only for testing.
 - **Language model and dictionary.** Nutuk, Atatürk's speeches, the 1931 history books and 8,000 Turkish
@@ -138,6 +138,10 @@ pen, and a shortest-path line cutter.
 
 - Atatürk's 1931 letter and other Atatürk documents: public domain, Wikimedia Commons. Transcriptions:
   Turkish Wikisource (CC BY-SA 4.0).
+- Test lines from other people's notes: the handwriting pages of
+  [TurkishOCR-Bench](https://huggingface.co/datasets/moganai/TurkishOCR-Bench), used only for testing.
+- Single letters written by 200 people: the [T-H-E Dataset](https://github.com/bartosgaye/thedataset)
+  (G. Ediboğlu Bartos, Y. Hoscan, A. Kauer and É. Hajnal, Acta Polytechnica Hungarica, 2020).
 - Language model text: Nutuk, TBMM speeches and the 1931 Tarih books (public domain, Turkish Wikisource),
   Turkish Wikipedia (CC BY-SA 4.0).
 - Checking whether a word is real Turkish, with its endings: the open-source zeyrek library.
