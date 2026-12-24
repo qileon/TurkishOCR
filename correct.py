@@ -1,12 +1,15 @@
-"""The correction step.
+"""Is a word real Turkish? And a simple correction for words that are not.
 
-A Turkish word analyzer (Zeyrek) tells us if a word is a real Turkish word.
-If it is not, we try small changes that readers often get wrong in Turkish:
+A Turkish word analyzer (Zeyrek) tells us if a word is a real Turkish word. The app uses only this check
+(is_turkish_word): lm_decode.py gives real words a bonus while it reads.
+
+correct() was our first correction step. The app does not use it any more. If a word is not Turkish, it tries
+small changes that readers often get wrong:
 i <-> ı, u <-> ü, o <-> ö, s <-> ş, c <-> ç, g <-> ğ (at most two changes per word).
 If one of these gives a real word, we use it. Otherwise the word stays as it is.
 Example: "lutfen" is not a word, "lütfen" is, so "lutfen" becomes "lütfen".
 
-We do not touch names (capital first letter), words with an apostrophe, numbers
+It does not touch names (capital first letter), words with an apostrophe, numbers
 and very short words.
 """
 

@@ -46,7 +46,7 @@ def run_job(job_id, data, filename):
     # find this job's record
     job = jobs[job_id]
 
-    # saves how many pages are done so the website can show a progress bar
+    # saves how many lines are read so the website can show a progress bar
     def progress(done, total):
         job.update(done=done, total=total)
 

@@ -1,12 +1,13 @@
 """Make a phone photo of a page look like a clean scan.
 
-Real pages are phone photos: shadows, colored paper, tilted pages, two columns.
-Our reader was made for clean pages, so we clean the photo first:
+Real pages are phone photos: shadows, colored paper, tilted pages, two columns. This file has a tool for each.
+The app (page_reader.py) uses remove_shadows and straighten. clean_photo at the bottom is our first way, with
+all the steps:
 1. Make it smaller (phone photos can be 4000 pixels wide).
 2. Remove paper color and highlighter: keep only the brightest color channel of each pixel.
    Blue paper and pink highlighter are bright in one channel, real ink is dark in all of them.
    Then remove shadows: divide every pixel by the brightness of the paper around it.
-   Then remove the desk edges: long dark stripes that run along the whole page.
+   Then remove the desk edges: long dark stripes along the page.
 3. Straighten a tilted page: try turns up to 45 degrees and keep the one where text rows are clearest.
 4. Split two columns: look for an empty vertical strip in the middle of the page.
 """
@@ -35,11 +36,11 @@ def brightest_channel(img):
 
 # paints long dark stripes (desk or page edges) white
 def remove_edges(gray):
-    """Columns or rows that are dark almost from end to end are desk or page edges, not text."""
+    """A column that is dark for over 30% of the page, or a row for over half of it, is an edge, not text."""
     # work on a copy and find the dark ink pixels
     g = gray.copy()
     ink = ink_mask(g)
-    # paint dark columns and rows white if they run almost the whole page
+    # paint these dark columns and rows white
     g[:, ink.mean(axis=0) > 0.3] = 255
     g[ink.mean(axis=1) > 0.5, :] = 255
     return g

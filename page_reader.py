@@ -3,7 +3,7 @@
 This is what the website uses. The user only gives a photo or a scan. We:
 1. make the ink dark and the paper white, remove shadows and straighten the page,
 2. cut the page into lines (the user never sees this step),
-3. let our networks read every line together with the Turkish language model,
+3. let our network read every line with the help of the Turkish language model,
 4. join the lines back into normal paragraphs.
 """
 # loads the tools for files, text matching, number arrays and pictures, and our own helpers for cleaning photos and reading lines
@@ -25,7 +25,7 @@ from lm_decode import CharLM, read_lines_ensemble_lm, turkish_texts  # noqa: E40
 from own_reader import load_model, split_lines_valleys  # noqa: E402
 
 # settings: which trained model to use, the Turkish language file, and the biggest picture size
-# The networks that read together. Every one was trained by us (train_ataturk.py).
+# Our own networks (train_ataturk.py). If there is more than one here, they read together (an ensemble).
 MODELS = ["models/ataturk_v20.pt"]  # best single network (8,681 real lines)
 LM_FILE = HERE / "models" / "turkish_lm_wiki.pkl"  # with 8,000 Turkish Wikipedia articles: more words right on everyday notes
 MAX_SIDE = 1800  # bigger pictures are made smaller first; this is enough for handwriting
@@ -43,7 +43,7 @@ class PageReader:
         if LM_FILE.exists():
             with open(LM_FILE, "rb") as f:
                 self.lm = pickle.load(f)
-        else:  # build it from the Turkish texts in data/lm_text (about 10 seconds)
+        else:  # build it from the Turkish texts in data/lm_text (about a minute)
             self.lm = CharLM(6).train(turkish_texts())
 
     # ---------- 1. picture ----------
@@ -62,7 +62,7 @@ class PageReader:
     @staticmethod
     def clean(rgb):
         """Ink becomes dark, paper white; shadows go away and the page is turned straight."""
-        # turns the color photo into black and white (blue or black ink stays dark)
+        # turns the color photo into shades of gray (blue or black ink stays dark)
         gray = np.asarray(rgb).min(axis=2).astype(np.uint8)  # blue or black ink is dark in at least one colour
         # shrinks very big pictures so reading stays fast
         scale = min(1.0, MAX_SIDE / max(gray.shape))

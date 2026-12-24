@@ -50,7 +50,7 @@ So I built my own reader for Turkish handwriting and trained it on real hand-wri
 ## How It Reads a Page
 
 1. **Clean**: the paper becomes white, the ink dark, and a tilted page is turned straight.
-2. **Find the lines**: the page is cut where there is almost no ink between two lines.
+2. **Find the lines**: the page is cut where there is the least ink between two lines.
 3. **Read**: a CRNN reads every line. Convolution layers find the shapes of the letters, a bidirectional
    LSTM reads them in order, and CTC turns that into text.
 4. **Correct**: a beam search keeps several possible readings and picks the one that looks most like real

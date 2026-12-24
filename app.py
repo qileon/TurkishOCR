@@ -1,6 +1,7 @@
-"""TurkishOCR app: starts the reader on this computer and opens it in the browser.
+"""TurkishOCR engine: starts the reader and its small web page on this computer.
 
-This is the file the Windows download is built from. Everything runs offline.
+The desktop app (desktop/electron-main.js) runs this in the background and shows the page in its own window.
+Started alone, it opens the page in the browser. Everything runs offline.
 """
 import runpy
 import socket

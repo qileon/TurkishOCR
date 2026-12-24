@@ -1,10 +1,12 @@
 """Our own text reader (a small neural network).
 
 How it reads a page:
-1. Cut the page into text lines (split_lines).
+1. Cut the page into text lines. The app uses split_lines_valleys. split_lines is the older way, for pages
+   with empty rows between the lines.
 2. Make every line 32 pixels high.
 3. The network looks at the line from left to right and guesses a character at each step.
-4. Repeated guesses and "nothing here" guesses are removed, and the rest is the text.
+4. Turn the guesses into text. The plain way removes repeated guesses and "nothing here" guesses (read_lines).
+   The app uses a Turkish language model for this step (lm_decode.py).
 
 The trained network is in models/ataturk_v20.pt. It was trained with train_ataturk.py.
 """

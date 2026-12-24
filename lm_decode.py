@@ -1,12 +1,13 @@
 """Read with a Turkish language model (CTC beam search).
 
 Plain reading takes the most likely character at every step. That often gives words that are almost
-right ("Bhikkat" for "dikkat"). Real handwriting readers (PyLaia, Kraken, Transkribus) do better:
+right ("Bhikkat" for "dikkat"). Like other handwriting readers (PyLaia, Transkribus), we use a language model:
 
-1. Keep the BEAM best readings at the same time, not only one.
+1. Keep the best 24 readings at the same time, not only one.
 2. A character language model says how Turkish each reading looks: after "ğ" an "ı" is likely,
    a "q" is not. It learned this from Turkish text.
-3. When a word ends, check it with the Turkish word analyzer (Zeyrek). Real words get a bonus.
+3. When a word ends, look it up in our word list and in the Turkish word analyzer (Zeyrek). Real words
+   get a bonus.
 
 The network is not changed. Only the way we turn its guesses into text is smarter.
 """
@@ -30,7 +31,7 @@ HERE = Path(__file__).resolve().parent
 
 # a model that has learned which Turkish letters usually follow which other letters
 class CharLM:
-    """Character n-gram language model with simple back-off (Witten-Bell smoothing)."""
+    """Character n-gram language model: long contexts are mixed with shorter ones (Witten-Bell smoothing)."""
 
     # sets up empty letter counts
     def __init__(self, n=6):
@@ -77,7 +78,8 @@ class CharLM:
 
 # collects all the Turkish text the language model learns from (without the test pages)
 def turkish_texts(exclude_pages=(15, 18, 19, 20, 21)):
-    """Turkish text to learn from: our letter corpus and Atatürk's letter, without the test and check pages."""
+    """Turkish text to learn from: our letter corpus, Atatürk's letter and the downloaded texts (Nutuk, speeches,
+    history books, Wikipedia), without the test and check pages."""
     # start with the letter corpus we made
     texts = []
     corpus = HERE / "data" / "corpus" / "letters_tr.txt"
@@ -156,7 +158,7 @@ _WORDS = None
 
 # returns the set of known Turkish words (loads the file only the first time)
 def known_words():
-    """Words seen at least twice in the Turkish text we learn from: terms and names the analyser does not know."""
+    """Words seen at least twice in the Turkish text we learn from. They also cover terms and names the analyzer does not know."""
     global _WORDS
     # load the word list from the file the first time only
     if _WORDS is None:
