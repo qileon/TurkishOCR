@@ -108,19 +108,22 @@ More real handwriting from more people helped the most.
 
 ## How It Was Trained
 
-- **Real handwriting from many people.** 8,681 hand-written Turkish lines: Atatürk's 1931 letter and other
-  Atatürk documents, letters, poems and school notes. The text of Atatürk's letter comes from Turkish
-  Wikisource. Most other lines were written out from the pictures by AI helpers. The last 2,836 were kept only
-  when they were close to what my own network read.
-- **Data augmentation.** Each time the network sees a line it is changed a little: slant, tilt, stretch,
-  wavy lines, pen thickness, blur, light. So it learns the letters, not the pictures.
-- **Step by step.** Each version learns on top of an earlier one: first computer-drawn lines, made with
-  handwriting fonts and with single letters written by 200 people, then real handwriting.
-- **Separate check and test lines.** Pages kept out of training decide which version is kept. The results
-  above come from other lines, used only for testing.
-- **Language model and dictionary.** Nutuk, Atatürk's speeches, the 1931 history books and 8,000 Turkish
-  Wikipedia articles. Sentences from the test pages are kept out.
-- **Hardware.** One laptop graphics card (RTX 3060, 6 GB).
+- **Real handwriting from many people.** 8,681 lines from real Turkish pages: Atatürk's 1931 letter and other
+  old documents, letters, poems and school notes. Nearly all are hand-written; 31 come from two typewritten
+  letters. The text of Atatürk's letter comes from Turkish Wikisource. Most other lines were written out from
+  the pictures by AI helpers. The last 2,836 were kept only when they were close to what my own network read.
+  The pictures are not in this repository.
+- **Data augmentation.** Most of the time a line is changed a little before the network sees it: slant, tilt,
+  stretch, wavy lines, pen thickness, blur, light. So it learns the letters, not the pictures.
+- **Step by step.** Each version learns on top of an earlier one. The first one learned only from lines the
+  computer drew with handwriting and typewriter fonts. Since then about four lines in five are real. The rest
+  are still drawn, now also with single letters written by 200 people.
+- **Separate check and test lines.** While a network trains, pages kept out of the training decide which state
+  of it is saved. The results above come from other lines, and no network in these tables was trained on them.
+- **Language model and dictionary.** Nutuk, Atatürk's speeches, the 1931 history books, the training pages of
+  the 1931 letter and 8,000 Turkish Wikipedia articles. Sentences from the test pages are kept out.
+- **Hardware.** One laptop: the first versions on its processor, the later ones on its graphics card (RTX
+  3060, 6 GB).
 
 What did not help: 64-pixel lines instead of 32, reading each line several times with a thinner and thicker
 pen, and a shortest-path line cutter.
