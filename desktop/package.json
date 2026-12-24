@@ -4,6 +4,7 @@
   "description": "Reads handwritten Turkish letters and notes and turns them into text. Works offline.",
   "main": "electron-main.js",
   "author": "Siraç Süzer",
+  "license": "MIT",
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder"
