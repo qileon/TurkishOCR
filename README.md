@@ -142,13 +142,13 @@ pen, and a shortest-path line cutter.
 
 ## Sources
 
-- Atatürk's 1931 letter and other Atatürk documents: public domain, Wikimedia Commons. Transcriptions:
-  Turkish Wikisource (CC BY-SA 4.0).
+- Atatürk's 1931 letter and other old documents: Wikimedia Commons (public domain or CC0, two pictures
+  CC BY-SA 4.0). The text of the letter: Turkish Wikisource (CC BY-SA 4.0).
 - Test lines from other people's notes: the handwriting pages of
   [TurkishOCR-Bench](https://huggingface.co/datasets/moganai/TurkishOCR-Bench), used only for testing.
 - Single letters written by 200 people: the [T-H-E Dataset](https://github.com/bartosgaye/thedataset)
   (G. Ediboğlu Bartos, Y. Hoscan, A. Kauer and É. Hajnal, Acta Polytechnica Hungarica, 2020).
-- Language model text: Nutuk, TBMM speeches and the 1931 Tarih books (public domain, Turkish Wikisource),
+- Language model text: Nutuk, Atatürk's speeches and the 1931 Tarih books (public domain, Turkish Wikisource),
   Turkish Wikipedia (CC BY-SA 4.0).
 - Checking whether a word is real Turkish, with its endings: the open-source zeyrek library.
 
