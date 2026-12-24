@@ -16,7 +16,7 @@ A Windows app that reads Turkish handwriting. Drop a photo or scan of a hand-wri
 and the text appears next to it, ready to copy or save. Everything runs on your own computer: nothing is
 uploaded anywhere.
 
-**On handwriting it never saw, it reads 53% of the words exactly right. Tesseract reads 3%.**
+**On lines of handwriting it never saw, it reads 53% of the words exactly right. Tesseract reads 3%.**
 
 <p align="center">
   <img src="assets/demo.gif" alt="TurkishOCR reading a page of Atatürk's 1931 letter" width="800"/>
@@ -80,6 +80,10 @@ Atatürk's letter and 180 lines of other people's notes.
 | **TurkishOCR** | **1.2 million parameters** | **87%** | **56%** | **86%** | **53%** |
 
 TurkishOCR is about 2,500 times smaller than Qwen2.5-VL and runs on an ordinary laptop.
+
+The table is about single lines. On four whole pages of Atatürk's letter, where the app also has to find the
+lines, it read 78% of the characters and 40% of the words right. The weakest page is one where the lines
+touch each other.
 
 ---
 
