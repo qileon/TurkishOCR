@@ -16,7 +16,7 @@ A Windows app that reads Turkish handwriting. Drop a photo or scan of a hand-wri
 and the text appears next to it, ready to copy or save. Everything runs on your own computer: nothing is
 uploaded anywhere.
 
-**On lines of handwriting it never saw, it reads 53% of the words exactly right. Tesseract reads 3%.**
+**On lines of handwriting it never saw, it reads 53% of the words right. Tesseract reads 3%.**
 
 <p align="center">
   <img src="assets/demo.gif" alt="TurkishOCR reading a page of Atatürk's 1931 letter" width="800"/>
@@ -64,9 +64,12 @@ and faster, so the app uses one.
 
 ## Results
 
-Measured on hand-written lines the network never saw while training. "Right" is the share of characters, or
-of whole words, read exactly right (one wrong letter makes the whole word wrong). The test has 39 lines of
-Atatürk's letter and 180 lines of other people's notes from TurkishOCR-Bench.
+Measured on hand-written lines the network never saw while training: 39 lines of Atatürk's letter and 180
+lines of other people's notes from TurkishOCR-Bench.
+
+"Right" is 100% minus the error rate. One wrong letter makes the whole word wrong. Missing words and words
+that are not on the page count as errors too, so a reader with more errors than words gets 0%. Capital and
+small letters count as the same.
 
 <p align="center">
   <img src="assets/results.png" alt="Words read right on other people's notes: Tesseract 3%, EasyOCR 7%, Qwen2.5-VL 35%, TurkishOCR 53%" width="700"/>
@@ -126,8 +129,8 @@ pen, and a shortest-path line cutter.
 
 ## Limits
 
-- About half of the words on new handwriting still have at least one wrong letter, so check the text before
-  you use it.
+- On new handwriting about half of the words still have at least one wrong letter, and more on pages where the
+  lines are hard to separate. Check the text before you use it.
 - Lines that touch each other or are very slanted can be cut in the wrong place.
 - Page numbers and notes in the corners can end up in the text.
 - It reads Turkish in the Latin alphabet, not Ottoman Turkish.
