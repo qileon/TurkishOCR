@@ -1,15 +1,17 @@
-"""Train our own reader.
+"""Draw training lines, and train a first network on them.
 
-We have no real handwritten lines to learn from, so the program draws new text lines
-all the time: a piece of one of our letters (or random words from them), in a random
-font, on old paper, with worn ink. The network sees a new picture at every step.
-Only the 10 training letters are used. The 3 test letters are kept for testing.
+Before we had real handwriting to learn from, the program drew its own text lines: a piece of Turkish text
+(or random words), in a random font or with single letters written by 200 people, on old paper, with worn ink.
+The network sees a new picture at every step. The text comes from our 10 training letters and from old Turkish
+books. The 3 test letters are kept for testing.
+
+Our first network (models/crnn.pt) was trained with an early form of this file, and all later networks go on
+from it. train_ataturk.py still mixes these drawn lines with the real ones (about one line in five).
 
 Usage (from the project folder):
     python train_reader.py --minutes 50
 
-The result is saved to models/my_training.pt, so the model we tested (models/crnn.pt)
-is not overwritten.
+The result is saved to models/my_training.pt, so models/crnn.pt is not overwritten.
 """
 
 # brings in tools to draw lines, teach the reader and check its work
@@ -355,7 +357,7 @@ def test_lines(n=300, seed=99):
 
 # teaches the reader for a set time and saves the version with the fewest mistakes
 def train(minutes, out, batch_size=32, lr=2e-3, workers=3, start=None):
-    # leaves time for the computer to draw lines and gets the test and reader ready
+    # leaves some processors free to draw lines, and gets the test lines and the network ready
     torch.set_num_threads(max(torch.get_num_threads() - workers, 2))
     check = test_lines()
     model = CRNN()

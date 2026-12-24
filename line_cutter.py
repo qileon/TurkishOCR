@@ -72,7 +72,7 @@ def line_spacing(rows, h):
 
 
 def find_bands(ink, h):
-    """Centres of the text lines: peaks of the ink count per row, at least about one line spacing apart."""
+    """Centres of the text lines: peaks of the ink count per row, at least 0.6 of a line spacing apart."""
     rows = ink.sum(axis=1)
     spacing = line_spacing(ndimage.gaussian_filter1d(rows, max(0.15 * h, 1.0)), h)
     smooth = ndimage.gaussian_filter1d(rows, max(0.2 * spacing, 1.0))

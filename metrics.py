@@ -47,7 +47,8 @@ def letters_only(text: str) -> str:
     The handwriting pages come from TurkishOCR-Bench, whose rule is: differences in notation
     (Markdown, LaTeX, bullets, arrows, punctuation style) are not mistakes, reading errors are.
     Nobody writes "\\frac" or "\\text" on paper, so we remove that notation from the typed text
-    and do the same to every reader's output.
+    and do the same to every reader's output. Only an early test used this function. The results in the README
+    come from corpus_scores.
     """
     # turn special symbols into plain ones
     text = unicodedata.normalize("NFKC", text)  # V₁ -> V1, ² -> 2

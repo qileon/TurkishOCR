@@ -1,7 +1,7 @@
 """Build text lines from letters written by real people.
 
-The letters come from the T-H-E Dataset: 200 people wrote every Turkish, Hungarian and English
-letter by hand (https://github.com/bartosgaye/thedataset). Every letter is a small 28 x 28 picture.
+The letters come from the T-H-E Dataset: 200 people wrote Turkish, Hungarian and English
+letters by hand (https://github.com/bartosgaye/thedataset). Every letter is a small 28 x 28 picture.
 
 To write a line we take each letter of the text from a real person and put the pictures side
 by side. Every letter picture was stretched to the same box, so we give each letter its real
@@ -18,7 +18,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 HERE = Path(__file__).resolve().parent
 FONT = Path(r"C:\Windows\Fonts\Inkfree.ttf")  # for digits and signs, which the dataset does not have
 
-# label numbers of the dataset (see data/people_letters/THE-README.md)
+# label numbers of the dataset (they are listed in its README)
 # lists the small and capital letters used in the pictures
 LOWER = "abcdefghijklmnopqrstuvwxyzçğışöü"
 UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZÇĞİŞÖÜ"

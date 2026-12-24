@@ -1,13 +1,14 @@
-"""Teach our model real handwriting.
+"""The training loop for real handwriting.
 
-We go on from our model trained on drawn lines (models/crnn.pt) and train it with real
-handwritten lines (data/real_lines/checked.json: line pictures from real pages, each text
-checked by looking at the picture). Pages are split, so test pages are never seen in training.
-
-Each step mixes 80% real lines (slightly changed every time: tilt, stretch, blur, thicker or
+train_ataturk.py, which made the app's network, uses train(), change() and score() from this file.
+Each step mixes 80% real lines (most of them slightly changed: tilt, slant, stretch, blur, thicker or
 thinner pen) with 20% drawn lines, so the model does not forget what it knew.
 
-Usage (from the project folder):
+The program at the bottom was our first experiment with real lines (data/real_lines/checked.json). It is not
+used any more: those lines come from TurkishOCR-Bench, which is only for testing, and no later network goes on
+from that experiment.
+
+Usage of the old experiment (from the project folder):
     python train_real.py                 general model: train pages -> models/real_training.pt
     python train_real.py --adapt         "learn this writer": for each test page, learn from the
                                          first half of its lines and read the second half
@@ -173,7 +174,7 @@ def train(model, train_items, check_items, steps, lr, out=None, log_every=50, re
     return model
 
 
-# runs the whole program: reads the options, loads the lines and starts training
+# the old experiment (see the top of this file): reads the options, loads the lines and starts training
 def main():
     # reads the options typed on the command line
     parser = argparse.ArgumentParser()
