@@ -1,4 +1,4 @@
-"""Sprint 3: build text lines from letters written by real people.
+"""Build text lines from letters written by real people.
 
 The letters come from the T-H-E Dataset: 200 people wrote every Turkish, Hungarian and English
 letter by hand (https://github.com/bartosgaye/thedataset). Every letter is a small 28 x 28 picture.

@@ -1,4 +1,4 @@
-"""Sprint 2: train our own reader.
+"""Train our own reader.
 
 We have no real handwritten lines to learn from, so the program draws new text lines
 all the time: a piece of one of our letters (or random words from them), in a random
@@ -32,7 +32,7 @@ from own_reader import CRNN, HERE, INDEX, LINE_H, batch_tensors, encode, prepare
 PEOPLE_LETTERS = HERE / "data" / "people_letters" / "letters.npz"
 # lists the styles that look like typing
 TYPEWRITER_FONTS = ["cour.ttf", "courbd.ttf", "consola.ttf", "lucon.ttf"]
-# Sprint 3: more handwriting fonts for photo-style lines.
+# More handwriting fonts for photo-style lines.
 # The second group has no ğ, ş or İ, so we use it only for lines without those letters.
 # groups handwriting styles by which Turkish letters they can show
 PHOTO_FONTS = HANDWRITING_FONTS + ["segoeprb.ttf", "comici.ttf", "JUICE___.TTF", "MISTRAL.TTF"]
@@ -81,7 +81,7 @@ class TextSource:
     # picks the text for one picture
     def draw(self, rng):
         # sometimes picks a passage from the extra Turkish texts
-        if self.big and rng.random() < 0.4:  # Sprint 3: a piece of public-domain Turkish text
+        if self.big and rng.random() < 0.4:  # a piece of public-domain Turkish text
             words = rng.choice(self.big).split()
             # chooses where to start and takes up to eight words in order
             n = rng.randint(2, 8)
@@ -95,7 +95,7 @@ class TextSource:
 
 # finds extra Turkish text that does not repeat test phrases
 def big_turkish_text():
-    """Sprint 3: the downloaded public-domain Turkish texts (Nutuk, speeches, 1931 history books),
+    """The downloaded public-domain Turkish texts (Nutuk, speeches, 1931 history books),
     without anything that shares a 5-word run with the test or check pages of Atatürk's letter."""
     # skips the extra texts if their folder is missing
     folder = HERE / "data" / "lm_text" / "pages"
@@ -261,7 +261,7 @@ def draw_line(text, style, font_name, size, rng):
 
 # makes a practice line look like a phone photo of notes
 def photo_line(text, rng):
-    """Sprint 3: a line as it looks in a phone photo of notes after clean_photo.
+    """A line as it looks in a phone photo of notes after clean_photo.
     Colored pens become lighter gray, small photos are blurry, the line is more tilted,
     and pieces of the lines above and below often get into the cut."""
     # picks a style that can show the Turkish letters in this line
@@ -297,7 +297,7 @@ def random_line(source, rng):
     roll = rng.random()
     text = re.sub(r"\s+", " ", source.draw(rng)).strip()
     # sometimes uses letters written by real people and tilts the line
-    if roll < 0.40 and PEOPLE_LETTERS.exists():  # Sprint 3: letters written by real people
+    if roll < 0.40 and PEOPLE_LETTERS.exists():  # letters written by real people
         img = Image.fromarray(people_line(text, rng)).rotate(rng.uniform(-2.5, 2.5), resample=Image.BICUBIC, expand=True, fillcolor=255)
         return prepare(np.asarray(img)), text
     # makes some lines look like phone photos

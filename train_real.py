@@ -1,4 +1,4 @@
-"""Sprint 3: teach our model real handwriting.
+"""Teach our model real handwriting.
 
 We go on from our model trained on drawn lines (models/crnn.pt) and train it with real
 handwritten lines (data/real_lines/checked.json: line pictures from real pages, each text
@@ -26,7 +26,7 @@ from PIL import Image, ImageFilter
 from torch import nn
 
 from metrics import edit_distance
-from own_reader import CRNN, INDEX, batch_tensors, encode, load_model, prepare, read_lines, to_tensor
+from own_reader import INDEX, batch_tensors, encode, load_model, prepare, read_lines, to_tensor
 from train_reader import TextSource, random_line
 
 # folders and page names: test pages are never used for training

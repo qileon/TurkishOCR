@@ -1,4 +1,4 @@
-"""Sprint 3: teach our network real Turkish handwriting with Atatürk's 1931 letter.
+"""Teach our network real Turkish handwriting with Atatürk's 1931 letter.
 
 The letter (21 handwritten pages) is public domain; its text comes from Turkish Wikisource.
 We go on from an earlier network (--start) and train it on the checked line pictures of the letter

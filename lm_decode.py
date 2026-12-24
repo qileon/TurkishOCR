@@ -1,4 +1,4 @@
-"""Sprint 3: read with a Turkish language model (CTC beam search).
+"""Read with a Turkish language model (CTC beam search).
 
 Plain reading takes the most likely character at every step. That often gives words that are almost
 right ("Bhikkat" for "dikkat"). Real handwriting readers (PyLaia, Kraken, Transkribus) do better:

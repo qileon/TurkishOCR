@@ -1,9 +1,10 @@
-"""Sprint 3: a better way to cut a hand-written page into lines.
+"""A second way to cut a hand-written page into lines. The app does not use it.
 
-The old cutter (own_reader.split_lines_valleys) guessed one fixed line spacing for the whole page and cut
-once in every spacing. On pages with only a few big lines it cut each line in half, and grid paper confused it.
+The app's cutter (own_reader.split_lines_valleys) works with one line spacing for the whole page. This one looks
+for every line separately. It keeps touching lines apart better, but on the whole test pages the text came out
+worse, so it stays here as an experiment.
 
-This cutter follows the classic methods from the handwriting segmentation contests (ICDAR 2009/2013):
+It follows the classic methods from the handwriting segmentation contests (ICDAR 2009/2013):
 1. take away printed grid and ruled lines (long thin straight strokes),
 2. measure how tall the letters are, from the pieces of ink on the page,
 3. find the text lines as peaks of ink, so the number of lines comes from the page itself,

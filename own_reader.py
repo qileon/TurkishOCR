@@ -118,7 +118,7 @@ class CRNN(nn.Module):
 
     # sends a line picture through the network and returns its guesses
     def forward(self, x):
-        # Sprint 3: with 64 px lines the first block sees the dots and tails of i/ı, ş/s, ğ/g sharply;
+        # With 64 px lines the first block sees the dots and tails of i/ı, ş/s, ğ/g sharply;
         # then one extra halving (no weights) gives the rest of the network the same size as before,
         # so a network trained on 32 px lines can go on learning from 64 px lines.
         f = self.cnn[:4](x)
@@ -291,7 +291,7 @@ def read_page(image_path, photo=False, model=None):
 
 # cuts joined-up handwriting into lines by finding where there is the least ink between lines
 def split_lines_valleys(gray):
-    """Sprint 3: cut joined-up handwriting into lines.
+    """Cut joined-up handwriting into lines.
 
     In joined-up writing the tails of one line touch the next line, so there is no empty row
     between lines. Instead we count ink in every row, smooth it, estimate the usual distance between

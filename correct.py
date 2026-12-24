@@ -1,4 +1,4 @@
-"""Sprint 2: the correction step.
+"""The correction step.
 
 A Turkish word analyzer (Zeyrek) tells us if a word is a real Turkish word.
 If it is not, we try small changes that readers often get wrong in Turkish:

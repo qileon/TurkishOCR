@@ -1,7 +1,7 @@
 """Synthetic letter pages: Turkish text rendered with handwriting-style or typewriter fonts
 on aged paper, with a matching transcription.
 
-Usage (from the Sprint1-Project folder):
+Usage (from the project folder):
     python make_pages.py --out data/synthetic/new_train --n 10 --seed 1 --split train
     python make_pages.py --out data/synthetic/new_dev   --n 5  --seed 2 --split dev
 """

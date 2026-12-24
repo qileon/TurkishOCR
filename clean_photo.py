@@ -1,4 +1,4 @@
-"""Sprint 3: make a phone photo of a page look like a clean scan.
+"""Make a phone photo of a page look like a clean scan.
 
 Real pages are phone photos: shadows, colored paper, tilted pages, two columns.
 Our reader was made for clean pages, so we clean the photo first:
