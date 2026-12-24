@@ -146,3 +146,9 @@ pen, and a shortest-path line cutter.
   Turkish Wikipedia (CC BY-SA 4.0).
 - Checking whether a word is real Turkish, with its endings: the open-source zeyrek library.
 
+---
+
+## License
+
+The code is free to use, change and share under the [MIT License](LICENSE).
+The texts and data sets listed under Sources keep their own licenses.
