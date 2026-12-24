@@ -72,12 +72,12 @@ Atatürk's letter and 180 lines of other people's notes from TurkishOCR-Bench.
   <img src="assets/results.png" alt="Words read right on other people's notes: Tesseract 3%, EasyOCR 7%, Qwen2.5-VL 35%, TurkishOCR 53%" width="700"/>
 </p>
 
-| Reader | Size | Atatürk's letter: characters | Atatürk's letter: words | Other people's notes: characters | Other people's notes: words |
-|---|---|---|---|---|---|
-| Tesseract (Turkish) | | 16% | 0% | 66% | 3% |
-| EasyOCR (Turkish) | | 22% | 0% | 64% | 7% |
-| Qwen2.5-VL 3B | 3 billion parameters | 45% | 0% | 71% | 35% |
-| **TurkishOCR** | **1.2 million parameters** | **87%** | **56%** | **86%** | **53%** |
+| Reader | Atatürk's letter: characters | Atatürk's letter: words | Other people's notes: characters | Other people's notes: words |
+|---|---|---|---|---|
+| Tesseract (Turkish) | 16% | 0% | 66% | 3% |
+| EasyOCR (Turkish) | 22% | 0% | 64% | 7% |
+| Qwen2.5-VL 3B (3 billion parameters) | 45% | 0% | 71% | 35% |
+| **TurkishOCR (1.2 million parameters)** | **87%** | **56%** | **86%** | **53%** |
 
 TurkishOCR is about 2,500 times smaller than Qwen2.5-VL and runs on an ordinary laptop.
 
