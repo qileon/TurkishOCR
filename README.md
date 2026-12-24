@@ -90,10 +90,10 @@ The same test on other people's notes, for different versions of the network:
 | Version | Real lines in training | Characters right | Words right |
 |---|---|---|---|
 | First network (drawn lines only) | 0 | 57% | 12% |
-| v4 | 378 | 71% | 32% |
-| v13 | 2,851 | 83% | 48% |
-| v18b | 5,939 | 84% | 50% |
-| **v20 (in the app)** | **8,772** | **86%** | **53%** |
+| v4 | 565 | 71% | 32% |
+| v13 | 2,565 | 83% | 48% |
+| v18b | 5,848 | 84% | 50% |
+| **v20 (in the app)** | **8,681** | **86%** | **53%** |
 
 More real handwriting from more people helped the most.
 
@@ -101,7 +101,7 @@ More real handwriting from more people helped the most.
 
 ## How It Was Trained
 
-- **Real handwriting from many people.** 8,772 hand-written Turkish lines: Atatürk's 1931 letter and other
+- **Real handwriting from many people.** 8,681 hand-written Turkish lines: Atatürk's 1931 letter and other
   Atatürk documents, letters, poems and school notes. The text of Atatürk's letter comes from Turkish
   Wikisource. Most other lines were written out from the pictures by AI helpers. The last 2,836 were kept only
   when they were close to what my own network read.
