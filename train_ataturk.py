@@ -4,12 +4,12 @@ The letter (21 handwritten pages) is public domain; its text comes from Turkish 
 We go on from an earlier network (--start) and train it on the checked line pictures of the letter
 (data/ataturk/checked_texts.py) and, if they are there, on other people's lines (data/hand).
 
-Pages 15, 19, 20 and 21 are kept for the test and page 18 for choosing the best network,
-so the test lines are never used for training.
+Pages 15, 19, 20 and 21 are kept for the test. Page 18 and five notebook pages from other writers are kept for
+choosing the best network. None of them is used for training.
 We also read the checked lines of the TurkishOCR-Bench notes (other writers). That data set is
 only for testing (it must not be used for training), so we only measure on it.
 
-Usage (from the project folder):
+Usage (from the project folder; the training pictures in data/ are not in the repository):
     python train_ataturk.py --steps 1500
 """
 
@@ -63,10 +63,10 @@ def ataturk_lines():
     # gets the words from photos the team collected
     user_file = HERE / "data" / "hand" / "user_texts.py"
     user = runpy.run_path(str(user_file))["LINES"] if user_file.exists() else {}  # photos the team collected
-    codex = HERE / "data" / "hand" / "codex_texts.py"  # lines written by Codex, checked against our model
-    # adds any extra lines from Codex to the matching pages
-    if codex.exists():
-        for p, d in runpy.run_path(str(codex))["LINES"].items():
+    more_file = HERE / "data" / "hand" / "more_texts.py"  # more lines, kept only if close to what our network read
+    # adds these lines to the matching pages
+    if more_file.exists():
+        for p, d in runpy.run_path(str(more_file))["LINES"].items():
             user.setdefault(p, {}).update(d)
     # matches each line to its picture by page name and line number
     USER_LINES = {f"../user_lines/{p}-{k:02d}": t for p, d in user.items() for k, t in d.items()}
